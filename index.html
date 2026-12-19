@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hume — Where Thoughts Echo</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter for UI & Newsreader/Lora for editorial writing -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            accent: 'var(--accent)',
+            'accent-hover': 'var(--accent-hover)',
+            'accent-soft': 'var(--accent-soft)',
+            'accent-text': 'var(--accent-text)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================
+       THEME ENGINE: 4-Color Accents + Day/Night
+       ============================================ */
+    :root {
+      /* Default: Emerald Green */
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-text: #065f46;
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --bg-elevated: #f9fafb;
+      --border-color: #e5e7eb;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+    }
+
+    html.dark {
+      --bg-page: #0c0f14;
+      --bg-card: #141922;
+      --bg-elevated: #1c222e;
+      --border-color: #262e3d;
+      --text-primary: #f3f4f6;
+      --text-secondary: #d1d5db;
+      --text-muted: #9ca3af;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-text: #6ee7b7;
+    }
+
+    /* Accent 2: Royal Blue */
+    [data-accent="blue"] {
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --accent-text: #1e40af;
+    }
+    html.dark[data-accent="blue"] {
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-text: #93c5fd;
+    }
+
+    /* Accent 3: Solar Amber */
+    [data-accent="amber"] {
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: rgba(217, 119, 6, 0.13);
+      --accent-text: #92400e;
+    }
+    html.dark[data-accent="amber"] {
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --accent-text: #fcd34d;
+    }
+
+    /* Accent 4: Crimson Plum */
+    [data-accent="crimson"] {
+      --accent: #be123c;
+      --accent-hover: #9f1239;
+      --accent-soft: rgba(190, 18, 60, 0.12);
+      --accent-text: #881337;
+    }
+    html.dark[data-accent="crimson"] {
+      --accent-soft: rgba(244, 63, 94, 0.18);
+      --accent-text: #fda4af;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .hume-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hume-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Rich Text Editor styling */
+    #richEditor:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    #richEditor blockquote,
+    .editorial-content blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 1rem;
+      margin: 0.75rem 0;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+    #richEditor h2,
+    .editorial-content h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0.5rem 0;
+      line-height: 1.3;
+    }
+    #richEditor ul,
+    .editorial-content ul {
+      list-style-type: disc;
+      padding-left: 1.4rem;
+      margin: 0.5rem 0;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(107, 114, 128, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.55); }
+
+    /* Toast animation */
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideUp 0.25s ease-out forwards; }
+
+    /* Active nav indicator */
+    .nav-item.active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ============================================
+       TOP NAVIGATION HEADER
+       ============================================ -->
+  <header class="sticky top-0 z-40 hume-card border-x-0 border-t-0 backdrop-blur-md bg-opacity-95 dark:bg-opacity-95">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo + Search -->
+      <div class="flex items-center gap-3 sm:gap-4 flex-1 max-w-md">
+        <button onclick="switchTab('stream')" class="flex items-center gap-2.5 shrink-0 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-serif text-xl font-bold shadow-sm transition-transform group-hover:scale-105" style="background-color: var(--accent);">
+            H
+          </div>
+          <span class="hidden sm:inline font-serif text-2xl font-semibold tracking-tight">Hume</span>
+        </button>
+
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);"></i>
+          <input
+            id="globalSearch"
+            type="text"
+            oninput="handleGlobalSearch(this.value)"
+            placeholder="Search thoughts, 1,000 writers, studios..."
+            class="w-full hume-elevated rounded-full pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 transition-all"
+            style="--tw-ring-color: var(--accent);"
+          />
+        </div>
+      </div>
+
+      <!-- Center Quick Nav Icons (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <button onclick="switchTab('stream')" data-nav="stream" title="The Stream" class="nav-item active px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-feather-pointed"></i>
+          <span>Stream</span>
+        </button>
+        <button onclick="switchTab('journals')" data-nav="journals" title="Journals" class="nav-item px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Journals</span>
+        </button>
+        <button onclick="switchTab('vlogs')" data-nav="vlogs" title="Reels & Vlogs" class="nav-item px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-clapperboard"></i>
+          <span>Vlogs</span>
+        </button>
+        <button onclick="switchTab('circle')" data-nav="circle" title="Circle (1,000 Accounts)" class="nav-item px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-users"></i>
+          <span>Circle</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Theme, Color Swatches, Account -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- 4-Color Accent Switcher -->
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hume-elevated" title="Accent Theme">
+          <button onclick="setAccent('emerald')" class="w-4 h-4 rounded-full bg-emerald-600 ring-offset-1 transition-transform hover:scale-110" data-swatch="emerald" title="Emerald Green"></button>
+          <button onclick="setAccent('blue')" class="w-4 h-4 rounded-full bg-blue-600 ring-offset-1 transition-transform hover:scale-110" data-swatch="blue" title="Royal Blue"></button>
+          <button onclick="setAccent('amber')" class="w-4 h-4 rounded-full bg-amber-600 ring-offset-1 transition-transform hover:scale-110" data-swatch="amber" title="Solar Amber"></button>
+          <button onclick="setAccent('crimson')" class="w-4 h-4 rounded-full bg-rose-700 ring-offset-1 transition-transform hover:scale-110" data-swatch="crimson" title="Crimson Plum"></button>
+        </div>
+
+        <!-- Day / Night Mode Toggle -->
+        <button onclick="toggleDarkMode()" id="darkModeBtn" title="Toggle Day / Night" class="w-9 h-9 rounded-full hume-elevated flex items-center justify-center transition-colors hover:opacity-80">
+          <i class="fa-solid fa-moon text-sm" id="darkModeIcon"></i>
+        </button>
+
+        <!-- AI Boost Shortcut -->
+        <button onclick="switchTab('boost')" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm transition-transform hover:scale-105" style="background-color: var(--accent);">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>AI Boost</span>
+        </button>
+
+        <!-- User Avatar / Auth Button -->
+        <button onclick="openAuthOrProfile()" id="headerUserBtn" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full hume-elevated hover:opacity-90 transition-all">
+          <div id="headerAvatar" class="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background-color: var(--accent);">?</div>
+          <span id="headerUserName" class="hidden sm:inline text-xs font-semibold max-w-[100px] truncate">Join Hume</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================
+       MAIN 3-COLUMN FACEBOOK-STYLE LAYOUT
+       ============================================ -->
+  <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT SIDEBAR (Navigation & Unique Hume Sections) -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
+      <!-- Current User Mini Card -->
+      <div class="hume-card rounded-2xl p-4">
+        <div class="flex items-center gap-3">
+          <div id="sidebarAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-lg font-bold shadow-sm shrink-0" style="background-color: var(--accent);">
+            H
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="sidebarName" class="font-semibold text-sm truncate">Guest Reader</h3>
+            <p id="sidebarHandle" class="text-xs truncate" style="color: var(--text-muted);">@explore_hume</p>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--border-color);">
+          <div>
+            <span class="font-bold" id="sidebarFollowingCount">0</span>
+            <span style="color: var(--text-muted);">Following</span>
+          </div>
+          <div>
+            <span class="font-bold" id="sidebarPostsCount">0</span>
+            <span style="color: var(--text-muted);">Echoes</span>
+          </div>
+          <button onclick="openAuthModal()" class="font-semibold hover:underline" style="color: var(--accent);" id="sidebarAuthLink">Sign In</button>
+        </div>
+      </div>
+
+      <!-- Unique Navigation Menu -->
+      <nav class="hume-card rounded-2xl p-2 space-y-0.5">
+        <button onclick="switchTab('stream')" data-nav="stream" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-feather-pointed w-5 text-center"></i>
+          <span>The Stream</span>
+        </button>
+        <button onclick="switchTab('chronicle')" data-nav="chronicle" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-user-pen w-5 text-center"></i>
+          <span>Chronicle</span>
+          <span class="ml-auto text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded hume-elevated" style="color: var(--text-muted);">You</span>
+        </button>
+        <button onclick="switchTab('circle')" data-nav="circle" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-users w-5 text-center"></i>
+          <span>Circle</span>
+          <span class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent-text);">1,000</span>
+        </button>
+        <button onclick="switchTab('studios')" data-nav="studios" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-building-columns w-5 text-center"></i>
+          <span>Studios</span>
+          <span class="ml-auto text-[11px]" style="color: var(--text-muted);">250</span>
+        </button>
+        <button onclick="switchTab('journals')" data-nav="journals" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-book-open w-5 text-center"></i>
+          <span>Journals</span>
+        </button>
+        <button onclick="switchTab('vlogs')" data-nav="vlogs" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-clapperboard w-5 text-center"></i>
+          <span>Reels &amp; Vlogs</span>
+        </button>
+        <div class="my-1.5 border-t" style="border-color: var(--border-color);"></div>
+        <button onclick="switchTab('boost')" data-nav="boost" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+          <span>AI Boost Studio</span>
+          <span class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded text-white" style="background-color: var(--accent);">AI</span>
+        </button>
+        <button onclick="switchTab('sanctuary')" data-nav="sanctuary" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60">
+          <i class="fa-solid fa-sliders w-5 text-center"></i>
+          <span>Sanctuary</span>
+        </button>
+      </nav>
+
+      <!-- Ecosystem Footer -->
+      <div class="px-3 text-[11px] leading-relaxed" style="color: var(--text-muted);">
+        <p class="font-semibold mb-0.5">Hume Editorial Network</p>
+        <p>1,000 live accounts · 500 Writers · 250 Studios · 250 Bloggers &amp; Vloggers. Persisted locally in your browser.</p>
+      </div>
+    </aside>
+
+    <!-- CENTER CONTENT COLUMN -->
+    <main class="lg:col-span-6 space-y-5 min-w-0 pb-20 lg:pb-8" id="mainContainer">
+      <!-- Dynamic view gets injected here -->
+    </main>
+
+    <!-- RIGHT SIDEBAR (Trending, AI Boost Promo, Suggested Circle) -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
+      <!-- AI Boost Promo Card -->
+      <div class="hume-card rounded-2xl p-4 relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full opacity-15" style="background-color: var(--accent);"></div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs" style="background-color: var(--accent);">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </span>
+          <h4 class="font-bold text-sm">AI Boost Studio</h4>
+        </div>
+        <p class="text-xs leading-relaxed mb-3" style="color: var(--text-secondary);">
+          Promote your book, essay, vlog, or business studio directly inside The Stream with AI-crafted ad copy.
+        </p>
+        <button onclick="switchTab('boost')" class="w-full py-2 rounded-xl text-xs font-semibold text-white transition-transform hover:scale-[1.02]" style="background-color: var(--accent);">
+          Create Sponsored Post
+        </button>
+      </div>
+
+      <!-- Featured Voices (from the 1,000 accounts) -->
+      <div class="hume-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-bold text-sm">Voices to Follow</h4>
+          <button onclick="switchTab('circle')" class="text-xs font-semibold hover:underline" style="color: var(--accent);">See 1,000</button>
+        </div>
+        <div id="suggestedVoices" class="space-y-3"></div>
+      </div>
+
+      <!-- Theme Studio Quick Widget -->
+      <div class="hume-card rounded-2xl p-4">
+        <h4 class="font-bold text-sm mb-2.5">Reading Palette</h4>
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="setAccent('emerald')" class="h-8 rounded-xl bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center hover:opacity-90 transition">Green</button>
+          <button onclick="setAccent('blue')" class="h-8 rounded-xl bg-blue-600 text-white text-[10px] font-semibold flex items-center justify-center hover:opacity-90 transition">Blue</button>
+          <button onclick="setAccent('amber')" class="h-8 rounded-xl bg-amber-600 text-white text-[10px] font-semibold flex items-center justify-center hover:opacity-90 transition">Amber</button>
+          <button onclick="setAccent('crimson')" class="h-8 rounded-xl bg-rose-700 text-white text-[10px] font-semibold flex items-center justify-center hover:opacity-90 transition">Crimson</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============================================
+       MOBILE BOTTOM NAVIGATION BAR
+       ============================================ -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 hume-card border-x-0 border-b-0 px-2 py-2 flex items-center justify-around">
+    <button onclick="switchTab('stream')" data-nav="stream" class="nav-item active flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px]">
+      <i class="fa-solid fa-feather-pointed text-base"></i><span>Stream</span>
+    </button>
+    <button onclick="switchTab('circle')" data-nav="circle" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px]">
+      <i class="fa-solid fa-users text-base"></i><span>Circle</span>
+    </button>
+    <button onclick="switchTab('boost')" data-nav="boost" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px]">
+      <i class="fa-solid fa-wand-magic-sparkles text-base"></i><span>Boost</span>
+    </button>
+    <button onclick="switchTab('chronicle')" data-nav="chronicle" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px]">
+      <i class="fa-solid fa-user-pen text-base"></i><span>Chronicle</span>
+    </button>
+    <button onclick="switchTab('sanctuary')" data-nav="sanctuary" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px]">
+      <i class="fa-solid fa-sliders text-base"></i><span>More</span>
+    </button>
+  </nav>
+
+  <!-- ============================================
+       AUTH MODAL: JOIN HUME / SIGN IN
+       ============================================ -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hume-card rounded-3xl w-full max-w-md p-6 shadow-2xl relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full hume-elevated flex items-center justify-center text-sm hover:opacity-80">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-5">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-serif text-2xl font-bold" style="background-color: var(--accent);">H</div>
+        <div>
+          <h2 class="font-serif text-2xl font-semibold leading-none">Join Hume</h2>
+          <p class="text-xs mt-1" style="color: var(--text-muted);">Create your writer, studio, or vlogger identity</p>
+        </div>
+      </div>
+
+      <form onsubmit="handleSignUp(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Full Name or Studio Name</label>
+          <input id="authName" type="text" required placeholder="e.g., Elena Vance or Veritas Press" class="w-full hume-elevated rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Handle</label>
+            <input id="authHandle" type="text" required placeholder="@elenavance" class="w-full hume-elevated rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Account Type</label>
+            <select id="authType" class="w-full hume-elevated rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);">
+              <option value="Writer">Writer</option>
+              <option value="Business Studio">Business Studio</option>
+              <option value="Blogger">Blogger</option>
+              <option value="Vlogger">Vlogger</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="you@domain.com" class="w-full hume-elevated rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Short Bio</label>
+          <textarea id="authBio" rows="2" placeholder="Essayist exploring architecture, silence, and modern craft..." class="w-full hume-elevated rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm hover:opacity-95 transition" style="background-color: var(--accent);">
+          Create Account &amp; Enter Stream
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ============================================
+       APPLICATION SCRIPT
+       ============================================ -->
+  <script>
+    /*************************************************************
+     * 1. STATE & LOCALSTORAGE KEYS
+     *************************************************************/
+    const KEYS = {
+      THEME: 'hume_theme_mode',
+      ACCENT: 'hume_accent_color',
+      USER: 'hume_current_user',
+      ACCOUNTS: 'hume_1000_accounts',
+      FOLLOWING: 'hume_following_ids',
+      POSTS: 'hume_posts_v1',
+      ADS: 'hume_ai_ads_v1',
+    };
+
+    let state = {
+      currentTab: 'stream',
+      searchQuery: '',
+      circleFilter: 'All',
+      circlePage: 1,
+      user: null,
+      accounts: [],       // 1,000 generated accounts
+      following: new Set(),
+      posts: [],
+      ads: [],
+      composerMedia: { type: null, url: null, name: null },
+      generatedAdDraft: null,
+    };
+
+    /*************************************************************
+     * 2. PROCEDURAL GENERATOR FOR 1,000 ACCOUNTS
+     *************************************************************/
+    function generate1000Accounts() {
+      const firstNames = [
+        'Elena','Marcus','Soren','Clara','Julian','Nadia','Arthur','Maya','Liam','Zara',
+        'Gabriel','Hannah','Dorian','Amara','Felix','Priya','Sebastian','Leila','Owen','Iris',
+        'Tariq','Freya','Rafael','Nora','Kieran','Sana','Victor','Amina','Elias','Camille',
+        'Caleb','Meera','Lucas','Sofia','Jonas','Tessa','Devon','Rania','Mateo','Elise',
+        'Hassan','Beatrice','Adrian','Yuki','Simon','Dahlia','Noah','Fatima','Hugo','Lydia'
+      ];
+      const lastNames = [
+        'Vance','Sterling','Kierk','Ashford','Mercer','Lindqvist','Rahman','Chen','Moreau','Haddad',
+        'Bellamy','Voss','Sato','Patel','Carver','Alvarez','Sinclair','Kowalski','Okafor','Bennett',
+        'Hawthorne','Solis','Bramwell','Davenport','Qureshi','Nakamura','Redwood','Gallagher','Fontaine','Hayes',
+        'Waverly','Mendoza','Thorne','Kulkarni','Aldridge','Bouchard','Farooq','Hartwell','Castillo','Lowe'
+      ];
+      const studioPrefixes = [
+        'Veritas','Aura','GreenLeaf','CineCraft','Kinetix','Northstar','Alder','Solstice','Meridian','Harbor',
+        'Lumen','Paper & Ink','Verve','Monolith','Wildflower','Civic','Atelier','Obsidian','Compass','Cinder'
+      ];
+      const studioSuffixes = [
+        'Press','Publishing','Coffee Roasters','Studio','Media','Journals','Collective','Books','Labs','Cinema',
+        'Roastery','Design House','Editorial','Records','Craft','Works','Foundry','Gallery','Academy','Co.'
+      ];
+      const writerBios = [
+        'Novelist & essayist documenting quiet revolutions in everyday life.',
+        'Long-form thinker exploring philosophy, technology, and human memory.',
+        'Poet and literary critic writing weekly notes from the margins.',
+        'Author of three books on creative discipline and slow living.',
+        'Investigating history, urban design, and the stories cities hide.'
+      ];
+      const studioCategories = ['Publishing','Coffee & Culture','Cinema & Video','Tech & Design','Bookstore','Independent Media','Education'];
+      const bloggerTopics = ['Minimalism','Tech Essays','Travel Vlogs','Literary Cinema','Philosophy','Culinary Stories','Productivity'];
+      const avatarColors = ['#059669','#2563eb','#d97706','#be123c','#4f46e5','#0891b2','#7c3aed','#0f766e','#b45309','#334155'];
+
+      const accounts = [];
+
+      // 500 Writers & Authors
+      for (let i = 0; i < 500; i++) {
+        const fn = firstNames[i % firstNames.length];
+        const ln = lastNames[(i * 7 + Math.floor(i / 5)) % lastNames.length];
+        const name = `${fn} ${ln}`;
+        const handle = `@${fn.toLowerCase()}${ln.toLowerCase()}${i > 49 ? i : ''}`;
+        accounts.push({
+          id: `acc_${i + 1}`,
+          name,
+          handle,
+          type: 'Writer',
+          category: 'Literature',
+          bio: writerBios[i % writerBios.length],
+          followers: 1200 + ((i * 317) % 48000),
+          verified: i % 4 === 0,
+          color: avatarColors[i % avatarColors.length],
+          initials: `${fn[0]}${ln[0]}`
+        });
+      }
+
+      // 250 Business Studios / Pages
+      for (let i = 0; i < 250; i++) {
+        const pre = studioPrefixes[i % studioPrefixes.length];
+        const suf = studioSuffixes[(i * 3 + Math.floor(i / 10)) % studioSuffixes.length];
+        const name = `${pre} ${suf}`;
+        const handle = `@${pre.toLowerCase().replace(/[^a-z]/g,'')}${suf.toLowerCase().replace(/[^a-z]/g,'')}${i > 19 ? i : ''}`;
+        const cat = studioCategories[i % studioCategories.length];
+        accounts.push({
+          id: `acc_${501 + i}`,
+          name,
+          handle,
+          type: 'Business Studio',
+          category: cat,
+          bio: `Official ${cat} studio on Hume. Crafting thoughtful work and sharing behind-the-scenes dispatches.`,
+          followers: 3400 + ((i * 541) % 95000),
+          verified: i % 2 === 0,
+          color: avatarColors[(i + 3) % avatarColors.length],
+          initials: pre.slice(0,2).toUpperCase()
+        });
+      }
+
+      // 250 Bloggers & Vloggers
+      for (let i = 0; i < 250; i++) {
+        const fn = firstNames[(i * 3 + 11) % firstNames.length];
+        const ln = lastNames[(i * 5 + 17) % lastNames.length];
+        const topic = bloggerTopics[i % bloggerTopics.length];
+        const isVlogger = i % 2 === 0;
+        const name = `${fn} ${ln}`;
+        const handle = `@${fn.toLowerCase()}_${topic.toLowerCase().split(' ')[0]}${i}`;
+        accounts.push({
+          id: `acc_${751 + i}`,
+          name,
+          handle,
+          type: isVlogger ? 'Vlogger' : 'Blogger',
+          category: topic,
+          bio: `${isVlogger ? 'Visual storyteller & vlogger' : 'Independent blogger'} covering ${topic.toLowerCase()}.`,
+          followers: 850 + ((i * 421) % 62000),
+          verified: i % 5 === 0,
+          color: avatarColors[(i + 6) % avatarColors.length],
+          initials: `${fn[0]}${ln[0]}`
+        });
+      }
+
+      return accounts;
+    }
+
+    /*************************************************************
+     * 3. INITIAL SEED POSTS & ADS
+     *************************************************************/
+    function seedInitialPosts(accounts) {
+      const w1 = accounts[0];
+      const s1 = accounts[500]; // Veritas Press
+      const v1 = accounts[750]; // Vlogger
+      const w2 = accounts[12];
+      const b1 = accounts[753]; // Blogger
+
+      return [
+        {
+          id: 'post_seed_1',
+          authorId: w1.id,
+          authorName: w1.name,
+          authorHandle: w1.handle,
+          authorType: w1.type,
+          authorInitials: w1.initials,
+          authorColor: w1.color,
+          verified: w1.verified,
+          postType: 'Journal',
+          timestamp: '2h ago',
+          content: `<h2>Why Slow Writing Outlives Viral Noise</h2><p>Every morning before the city wakes up, I spend forty minutes writing by hand. There is a different cadence to ink on paper — it refuses to rush.</p><blockquote>"Clarity is not the absence of complexity, but the courage to edit until only truth remains."</blockquote><p>What is one ritual that protects your creative focus this year?</p>`,
+          mediaType: null,
+          mediaUrl: null,
+          resonateCount: 142,
+          resonated: false,
+          saved: false,
+          echoCount: 28,
+          comments: [
+            { author: 'Marcus Sterling', text: 'I started doing the exact same thing with a fountain pen last month. Total game changer.', time: '1h ago' }
+          ]
+        },
+        {
+          id: 'post_seed_2',
+          authorId: s1.id,
+          authorName: s1.name,
+          authorHandle: s1.handle,
+          authorType: s1.type,
+          authorInitials: s1.initials,
+          authorColor: s1.color,
+          verified: s1.verified,
+          postType: 'Business Update',
+          timestamp: '4h ago',
+          content: `<p>Introducing our winter hardcover anthology: <strong>Essays on Quiet Architecture</strong>. Featuring 18 independent writers discovered right here in the Hume Circle.</p><p>Pre-orders are now open for studio members.</p>`,
+          mediaType: 'image',
+          mediaUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1000&q=80',
+          resonateCount: 318,
+          resonated: false,
+          saved: false,
+          echoCount: 64,
+          comments: [
+            { author: 'Clara Ashford', text: 'Congratulations to everyone featured! Cannot wait to hold the print edition.', time: '3h ago' }
+          ]
+        },
+        {
+          id: 'post_seed_3',
+          authorId: v1.id,
+          authorName: v1.name,
+          authorHandle: v1.handle,
+          authorType: v1.type,
+          authorInitials: v1.initials,
+          authorColor: v1.color,
+          verified: v1.verified,
+          postType: 'Vlog',
+          timestamp: '6h ago',
+          content: `<p><strong>Day 14 in the Mountains:</strong> A short visual essay on filming with natural light, analog soundscapes, and why silence makes better cinema.</p>`,
+          mediaType: 'vlog',
+          mediaUrl: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1000&q=80',
+          resonateCount: 204,
+          resonated: false,
+          saved: false,
+          echoCount: 41,
+          comments: []
+        },
+        {
+          id: 'post_seed_4',
+          authorId: b1.id,
+          authorName: b1.name,
+          authorHandle: b1.handle,
+          authorType: b1.type,
+          authorInitials: b1.initials,
+          authorColor: b1.color,
+          verified: b1.verified,
+          postType: 'Thought',
+          timestamp: '9h ago',
+          content: `<p>Unpopular opinion: A great blog post in 2026 doesn't need to be optimized for algorithms. It needs one honest sentence that makes a stranger say, <em>"I thought I was the only one who felt that."</em></p>`,
+          mediaType: null,
+          mediaUrl: null,
+          resonateCount: 489,
+          resonated: false,
+          saved: false,
+          echoCount: 112,
+          comments: []
+        }
+      ];
+    }
+
+    function seedInitialAds() {
+      return [
+        {
+          id: 'ad_seed_1',
+          brand: 'Aura Coffee Roasters',
+          headline: 'Fuel Your Morning Draft with Single-Origin Roast',
+          body: 'Small-batch beans roasted for writers, thinkers, and late-night editors. Delivered fresh to your desk every Monday.',
+          cta: 'Explore the Roast',
+          audience: 'Writers & Bloggers',
+          impressions: 12450,
+          clicks: 438,
+          active: true
+        }
+      ];
+    }
+
+    /*************************************************************
+     * 4. INITIALIZATION & PERSISTENCE
+     *************************************************************/
+    function initApp() {
+      // Load Theme
+      const savedTheme = localStorage.getItem(KEYS.THEME) || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('darkModeIcon').className = 'fa-solid fa-sun text-sm text-amber-400';
+      }
+      const savedAccent = localStorage.getItem(KEYS.ACCENT) || 'emerald';
+      setAccent(savedAccent, false);
+
+      // Load or generate 1,000 accounts
+      try {
+        const storedAcc = localStorage.getItem(KEYS.ACCOUNTS);
+        if (storedAcc) {
+          state.accounts = JSON.parse(storedAcc);
+        } else {
+          state.accounts = generate1000Accounts();
+          localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(state.accounts));
+        }
+      } catch (e) {
+        state.accounts = generate1000Accounts();
+      }
+
+      // Load following
+      const storedFollow = localStorage.getItem(KEYS.FOLLOWING);
+      state.following = storedFollow ? new Set(JSON.parse(storedFollow)) : new Set(['acc_1', 'acc_501']);
+
+      // Load user
+      const storedUser = localStorage.getItem(KEYS.USER);
+      if (storedUser) {
+        state.user = JSON.parse(storedUser);
+      }
+
+      // Load posts
+      const storedPosts = localStorage.getItem(KEYS.POSTS);
+      if (storedPosts) {
+        state.posts = JSON.parse(storedPosts);
+      } else {
+        state.posts = seedInitialPosts(state.accounts);
+        localStorage.setItem(KEYS.POSTS, JSON.stringify(state.posts));
+      }
+
+      // Load ads
+      const storedAds = localStorage.getItem(KEYS.ADS);
+      if (storedAds) {
+        state.ads = JSON.parse(storedAds);
+      } else {
+        state.ads = seedInitialAds();
+        localStorage.setItem(KEYS.ADS, JSON.stringify(state.ads));
+      }
+
+      updateUserUI();
+      renderSuggestedVoices();
+      switchTab('stream');
+    }
+
+    function savePosts() {
+      localStorage.setItem(KEYS.POSTS, JSON.stringify(state.posts));
+    }
+    function saveAds() {
+      localStorage.setItem(KEYS.ADS, JSON.stringify(state.ads));
+    }
+    function saveFollowing() {
+      localStorage.setItem(KEYS.FOLLOWING, JSON.stringify([...state.following]));
+      updateUserUI();
+    }
+
+    /*************************************************************
+     * 5. THEME & ACCENT ENGINE
+     *************************************************************/
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem(KEYS.THEME, isDark ? 'dark' : 'light');
+      const icon = document.getElementById('darkModeIcon');
+      icon.className = isDark ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+      showToast(isDark ? 'Night mode activated' : 'Day mode activated');
+    }
+
+    function setAccent(color, notify = true) {
+      document.documentElement.setAttribute('data-accent', color);
+      localStorage.setItem(KEYS.ACCENT, color);
+      document.querySelectorAll('[data-swatch]').forEach(el => {
+        el.classList.toggle('ring-2', el.dataset.swatch === color);
+        el.classList.toggle('ring-gray-400', el.dataset.swatch === color);
+      });
+      if (notify) {
+        const names = { emerald: 'Emerald Green', blue: 'Royal Blue', amber: 'Solar Amber', crimson: 'Crimson Plum' };
+        showToast(`Theme set to ${names[color]}`);
+      }
+    }
+
+    /*************************************************************
+     * 6. AUTHENTICATION & USER UI
+     *************************************************************/
+    function openAuthModal() {
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+    function openAuthOrProfile() {
+      if (state.user) {
+        switchTab('chronicle');
+      } else {
+        openAuthModal();
+      }
+    }
+
+    function handleSignUp(e) {
+      e.preventDefault();
+      const name = document.getElementById('authName').value.trim();
+      let handle = document.getElementById('authHandle').value.trim();
+      if (!handle.startsWith('@')) handle = '@' + handle;
+      const type = document.getElementById('authType').value;
+      const email = document.getElementById('authEmail').value.trim();
+      const bio = document.getElementById('authBio').value.trim() || `${type} sharing thoughts on Hume.`;
+
+      const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      state.user = {
+        id: 'user_self',
+        name,
+        handle,
+        type,
+        email,
+        bio,
+        initials,
+        color: '#059669',
+        joined: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+      };
+      localStorage.setItem(KEYS.USER, JSON.stringify(state.user));
+      closeAuthModal();
+      updateUserUI();
+      showToast(`Welcome to Hume, ${name}!`);
+      if (state.currentTab === 'chronicle') renderCurrentTab();
+    }
+
+    function signOut() {
+      state.user = null;
+      localStorage.removeItem(KEYS.USER);
+      updateUserUI();
+      showToast('Signed out of Hume');
+      switchTab('stream');
+    }
+
+    function updateUserUI() {
+      const hAvatar = document.getElementById('headerAvatar');
+      const hName = document.getElementById('headerUserName');
+      const sAvatar = document.getElementById('sidebarAvatar');
+      const sName = document.getElementById('sidebarName');
+      const sHandle = document.getElementById('sidebarHandle');
+      const sFollow = document.getElementById('sidebarFollowingCount');
+      const sPosts = document.getElementById('sidebarPostsCount');
+      const sAuth = document.getElementById('sidebarAuthLink');
+
+      const myPostsCount = state.user ? state.posts.filter(p => p.authorId === state.user.id).length : 0;
+      if (sFollow) sFollow.textContent = state.following.size;
+      if (sPosts) sPosts.textContent = myPostsCount;
+
+      if (state.user) {
+        hAvatar.textContent = state.user.initials;
+        hName.textContent = state.user.name;
+        sAvatar.textContent = state.user.initials;
+        sName.textContent = state.user.name;
+        sHandle.textContent = `${state.user.handle} · ${state.user.type}`;
+        if (sAuth) { sAuth.textContent = 'Chronicle'; sAuth.onclick = () => switchTab('chronicle'); }
+      } else {
+        hAvatar.textContent = '?';
+        hName.textContent = 'Join Hume';
+        sAvatar.textContent = 'H';
+        sName.textContent = 'Guest Reader';
+        sHandle.textContent = '@explore_hume';
+        if (sAuth) { sAuth.textContent = 'Sign In'; sAuth.onclick = () => openAuthModal(); }
+      }
+    }
+
+    /*************************************************************
+     * 7. NAVIGATION & SEARCH
+     *************************************************************/
+    function switchTab(tab) {
+      state.currentTab = tab;
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === tab);
+      });
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleGlobalSearch(q) {
+      state.searchQuery = q.trim().toLowerCase();
+      state.circlePage = 1;
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('mainContainer');
+      switch (state.currentTab) {
+        case 'stream':
+          container.innerHTML = renderComposerHTML() + renderFeedHTML(state.posts, true);
+          break;
+        case 'journals':
+          container.innerHTML = `<div class="hume-card rounded-2xl p-4 flex items-center justify-between"><div><h2 class="font-serif text-2xl font-semibold">Journals</h2><p class="text-xs" style="color:var(--text-muted)">Long-form essays & rich-text writing from Hume</p></div><button onclick="switchTab('stream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white" style="background:var(--accent)">Write Journal</button></div>` +
+            renderFeedHTML(state.posts.filter(p => p.postType === 'Journal' || p.content.length > 220), false);
+          break;
+        case 'vlogs':
+          container.innerHTML = `<div class="hume-card rounded-2xl p-4 flex items-center justify-between"><div><h2 class="font-serif text-2xl font-semibold">Reels &amp; Vlogs</h2><p class="text-xs" style="color:var(--text-muted)">Visual stories & video essays</p></div><button onclick="switchTab('stream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white" style="background:var(--accent)">Post Vlog</button></div>` +
+            renderFeedHTML(state.posts.filter(p => p.postType === 'Vlog' || p.mediaType === 'vlog' || p.mediaType === 'video'), false);
+          break;
+        case 'circle':
+          renderCircleView(container, 'All');
+          break;
+        case 'studios':
+          renderCircleView(container, 'Business Studio');
+          break;
+        case 'chronicle':
+          renderChronicleView(container);
+          break;
+        case 'boost':
+          renderBoostStudioView(container);
+          break;
+        case 'sanctuary':
+          renderSanctuaryView(container);
+          break;
+      }
+    }
+
+    /*************************************************************
+     * 8. RICH TEXT COMPOSER
+     *************************************************************/
+    function renderComposerHTML() {
+      const initials = state.user ? state.user.initials : 'H';
+      return `
+        <section class="hume-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shrink-0" style="background-color: var(--accent);">
+              ${initials}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <select id="composerPostType" class="hume-elevated rounded-lg px-2.5 py-1 text-xs font-semibold focus:outline-none">
+                  <option value="Thought">💭 Share a Thought</option>
+                  <option value="Journal">📖 Write a Journal</option>
+                  <option value="Vlog">🎬 Post a Vlog</option>
+                  <option value="Business Update">🏛 Studio Update</option>
+                </select>
+                <span class="text-[11px] hidden sm:inline" style="color: var(--text-muted);">Rich Text Enabled</span>
+              </div>
+
+              <!-- Rich Text Toolbar -->
+              <div class="flex flex-wrap items-center gap-1 pb-2 mb-2 border-b" style="border-color: var(--border-color);">
+                <button type="button" onmousedown="event.preventDefault(); execCmd('bold')" title="Bold" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-xs font-bold"><i class="fa-solid fa-bold"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execCmd('italic')" title="Italic" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-xs"><i class="fa-solid fa-italic"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execCmd('underline')" title="Underline" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-xs"><i class="fa-solid fa-underline"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execBlock('h2')" title="Heading" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-xs font-serif font-bold">H</button>
+                <button type="button" onmousedown="event.preventDefault(); execBlock('blockquote')" title="Quote" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-xs"><i class="fa-solid fa-quote-left"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execCmd('insertUnorderedList')" title="Bullet List" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-xs"><i class="fa-solid fa-list-ul"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execCmd('removeFormat')" title="Clear Formatting" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-xs"><i class="fa-solid fa-eraser"></i></button>
+              </div>
+
+              <!-- Contenteditable Area -->
+              <div
+                id="richEditor"
+                contenteditable="true"
+                data-placeholder="Share a thought, draft a journal entry, or introduce your latest vlog..."
+                class="min-h-[82px] max-h-60 overflow-y-auto text-[15px] leading-relaxed focus:outline-none font-serif"
+              ></div>
+
+              <!-- Media Preview -->
+              <div id="composerMediaPreview" class="mt-2 hidden"></div>
+
+              <!-- Bottom Actions -->
+              <div class="mt-3 pt-3 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-1.5">
+                  <label class="cursor-pointer px-2.5 py-1.5 rounded-xl hume-elevated text-xs font-medium flex items-center gap-1.5 hover:opacity-80 transition">
+                    <i class="fa-regular fa-image" style="color: var(--accent);"></i>
+                    <span>Image</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+                  </label>
+                  <button type="button" onclick="promptMediaUrl('video')" class="px-2.5 py-1.5 rounded-xl hume-elevated text-xs font-medium flex items-center gap-1.5 hover:opacity-80 transition">
+                    <i class="fa-solid fa-clapperboard" style="color: var(--accent);"></i>
+                    <span>Video / Vlog</span>
+                  </button>
+                </div>
+
+                <button type="button" onclick="publishPost()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm hover:opacity-95 transition flex items-center gap-1.5" style="background-color: var(--accent);">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  <span>Publish to Stream</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function execCmd(cmd) {
+      document.execCommand(cmd, false, null);
+      document.getElementById('richEditor')?.focus();
+    }
+    function execBlock(tag) {
+      document.execCommand('formatBlock', false, tag);
+      document.getElementById('richEditor')?.focus();
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.composerMedia = { type: 'image', url: ev.target.result, name: file.name };
+        renderComposerMediaPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function promptMediaUrl(type) {
+      const preview = document.getElementById('composerMediaPreview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `
+        <div class="flex items-center gap-2 p-2 rounded-xl hume-elevated">
+          <input id="mediaUrlInput" type="url" placeholder="Paste image or vlog thumbnail/video URL..." class="flex-1 bg-transparent text-xs px-2 focus:outline-none" />
+          <button onclick="attachMediaUrl('${type}')" class="px-3 py-1 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">Attach</button>
+          <button onclick="clearComposerMedia()" class="text-xs px-1.5" style="color: var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `;
+    }
+
+    function attachMediaUrl(type) {
+      const url = document.getElementById('mediaUrlInput')?.value.trim();
+      if (!url) return;
+      state.composerMedia = { type, url, name: 'External media' };
+      renderComposerMediaPreview();
+    }
+
+    function renderComposerMediaPreview() {
+      const preview = document.getElementById('composerMediaPreview');
+      if (!preview) return;
+      if (!state.composerMedia.url) {
+        preview.classList.add('hidden');
+        preview.innerHTML = '';
+        return;
+      }
+      preview.classList.remove('hidden');
+      preview.innerHTML = `
+        <div class="relative rounded-xl overflow-hidden border" style="border-color: var(--border-color);">
+          <img src="${state.composerMedia.url}" class="w-full max-h-56 object-cover" onerror="this.src='https://placehold.co/800x400/1f2937/ffffff?text=Attached+Media+Preview'" />
+          <button onclick="clearComposerMedia()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white text-xs flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] uppercase font-semibold">${state.composerMedia.type}</span>
+        </div>
+      `;
+    }
+
+    function clearComposerMedia() {
+      state.composerMedia = { type: null, url: null, name: null };
+      renderComposerMediaPreview();
+    }
+
+    function publishPost() {
+      const editor = document.getElementById('richEditor');
+      const content = editor.innerHTML.trim();
+      if (!content && !state.composerMedia.url) {
+        showToast('Write a thought or attach media first.');
+        return;
+      }
+      const postType = document.getElementById('composerPostType').value;
+      const author = state.user || {
+        id: 'guest_writer',
+        name: 'Guest Writer',
+        handle: '@guest_hume',
+        type: 'Writer',
+        initials: 'GW',
+        color: '#059669'
+      };
+
+      const newPost = {
+        id: 'post_' + Date.now(),
+        authorId: author.id,
+        authorName: author.name,
+        authorHandle: author.handle,
+        authorType: author.type,
+        authorInitials: author.initials,
+        authorColor: author.color,
+        verified: Boolean(state.user),
+        postType,
+        timestamp: 'Just now',
+        content: content || '<p></p>',
+        mediaType: state.composerMedia.type,
+        mediaUrl: state.composerMedia.url,
+        resonateCount: 0,
+        resonated: false,
+        saved: false,
+        echoCount: 0,
+        comments: []
+      };
+
+      state.posts.unshift(newPost);
+      savePosts();
+      clearComposerMedia();
+      editor.innerHTML = '';
+      updateUserUI();
+      renderCurrentTab();
+      showToast(`${postType} published to The Stream!`);
+    }
+
+    /*************************************************************
+     * 9. FEED & SPONSORED AI AD RENDERING
+     *************************************************************/
+    function renderFeedHTML(posts, injectAds = true) {
+      const q = state.searchQuery;
+      const filtered = q
+        ? posts.filter(p =>
+            p.content.toLowerCase().includes(q) ||
+            p.authorName.toLowerCase().includes(q) ||
+            p.postType.toLowerCase().includes(q)
+          )
+        : posts;
+
+      if (filtered.length === 0) {
+        return `<div class="hume-card rounded-2xl p-10 text-center"><p class="font-serif text-lg mb-1">No matching echoes found.</p><p class="text-xs" style="color:var(--text-muted)">Try clearing your search or publish a new thought above.</p></div>`;
+      }
+
+      const activeAds = state.ads.filter(a => a.active);
+      let html = '<div class="space-y-4">';
+
+      filtered.forEach((post, idx) => {
+        html += renderPostCard(post);
+        // Inject AI Sponsored Ad natively after every 2nd post
+        if (injectAds && activeAds.length > 0 && (idx === 1 || (idx > 1 && idx % 3 === 0))) {
+          const ad = activeAds[idx % activeAds.length];
+          html += renderSponsoredAdCard(ad);
+        }
+      });
+
+      html += '</div>';
+      return html;
+    }
+
+    function renderPostCard(p) {
+      const typeBadges = {
+        'Journal': 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+        'Vlog': 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
+        'Business Update': 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+        'Thought': 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+      };
+      const badgeClass = typeBadges[p.postType] || 'bg-gray-500/10 text-gray-600';
+
+      let mediaHTML = '';
+      if (p.mediaUrl) {
+        if (p.mediaType === 'vlog' || p.mediaType === 'video') {
+          mediaHTML = `
+            <div class="mt-3 relative rounded-2xl overflow-hidden border group cursor-pointer" style="border-color: var(--border-color);" onclick="showToast('Playing vlog preview...')">
+              <img src="${p.mediaUrl}" class="w-full max-h-80 object-cover transition-transform duration-300 group-hover:scale-[1.02]" onerror="this.src='https://placehold.co/800x420/111827/ffffff?text=Vlog+Preview'" />
+              <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                <div class="w-14 h-14 rounded-full bg-white/90 text-gray-900 flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
+                  <i class="fa-solid fa-play ml-0.5 text-lg"></i>
+                </div>
+              </div>
+              <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold uppercase tracking-wider">Vlog · HD</span>
+            </div>
+          `;
+        } else {
+          mediaHTML = `
+            <div class="mt-3 rounded-2xl overflow-hidden border" style="border-color: var(--border-color);">
+              <img src="${p.mediaUrl}" class="w-full max-h-96 object-cover" onerror="this.src='https://placehold.co/800x420/1f2937/ffffff?text=Image+Unavailable'" />
+            </div>
+          `;
+        }
+      }
+
+      const commentsHTML = p.comments.map(c => `
+        <div class="flex items-start gap-2.5 text-xs">
+          <div class="w-6 h-6 rounded-full hume-elevated flex items-center justify-center font-bold text-[10px] shrink-0">${c.author[0]}</div>
+          <div class="hume-elevated rounded-xl px-3 py-2 flex-1">
+            <span class="font-semibold">${c.author}</span>
+            <span class="ml-1.5 text-[10px]" style="color: var(--text-muted);">${c.time}</span>
+            <p class="mt-0.5 leading-relaxed">${c.text}</p>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <article class="hume-card rounded-2xl p-4 sm:p-5 transition-all">
+          <!-- Post Header -->
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shrink-0" style="background-color: ${p.authorColor || 'var(--accent)'};">
+                ${p.authorInitials || 'H'}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-semibold text-sm truncate">${p.authorName}</h4>
+                  ${p.verified ? `<i class="fa-solid fa-circle-check text-[11px]" style="color: var(--accent);"></i>` : ''}
+                </div>
+                <p class="text-xs truncate" style="color: var(--text-muted);">${p.authorHandle} · ${p.timestamp}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide shrink-0 ${badgeClass}">${p.postType}</span>
+          </div>
+
+          <!-- Editorial Body -->
+          <div class="editorial-content font-serif text-[16px] leading-relaxed break-words">
+            ${p.content}
+          </div>
+
+          ${mediaHTML}
+
+          <!-- Action Bar (Unique Hume Reactions) -->
+          <div class="mt-4 pt-3 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-color); color: var(--text-secondary);">
+            <button onclick="toggleResonate('${p.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800/60 transition ${p.resonated ? 'font-bold' : ''}" style="${p.resonated ? 'color: var(--accent);' : ''}">
+              <i class="${p.resonated ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+              <span>Resonate</span>
+              <span class="ml-0.5 opacity-75">${p.resonateCount}</span>
+            </button>
+            <button onclick="toggleComments('${p.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800/60 transition">
+              <i class="fa-regular fa-comment-dots"></i>
+              <span>Discuss</span>
+              <span class="ml-0.5 opacity-75">${p.comments.length}</span>
+            </button>
+            <button onclick="triggerEcho('${p.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800/60 transition">
+              <i class="fa-solid fa-retweet"></i>
+              <span>Echo</span>
+              <span class="ml-0.5 opacity-75">${p.echoCount}</span>
+            </button>
+            <button onclick="toggleSave('${p.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800/60 transition ${p.saved ? 'font-bold' : ''}" style="${p.saved ? 'color: var(--accent);' : ''}">
+              <i class="${p.saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+              <span class="hidden sm:inline">${p.saved ? 'Insightful' : 'Save'}</span>
+            </button>
+          </div>
+
+          <!-- Expandable Discuss Section -->
+          <div id="comments_${p.id}" class="${p.comments.length > 0 ? '' : 'hidden'} mt-3 pt-3 border-t space-y-2.5" style="border-color: var(--border-color);">
+            ${commentsHTML}
+            <form onsubmit="submitComment(event, '${p.id}')" class="flex items-center gap-2 pt-1">
+              <input id="commentInput_${p.id}" type="text" placeholder="Add a thoughtful reply..." class="flex-1 hume-elevated rounded-full px-3.5 py-1.5 text-xs focus:outline-none focus:ring-1" style="--tw-ring-color: var(--accent);" />
+              <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background-color: var(--accent);">Reply</button>
+            </form>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSponsoredAdCard(ad) {
+      return `
+        <article class="hume-card rounded-2xl p-4 sm:p-5 border-2 relative overflow-hidden" style="border-color: var(--accent-soft);">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold" style="background-color: var(--accent);">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </span>
+              <div>
+                <h4 class="font-semibold text-sm leading-tight">${ad.brand}</h4>
+                <p class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--accent);">Sponsored · AI Boosted</p>
+              </div>
+            </div>
+            <span class="text-[11px]" style="color: var(--text-muted);">${ad.audience}</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold mb-1.5">${ad.headline}</h3>
+          <p class="text-sm leading-relaxed mb-3.5" style="color: var(--text-secondary);">${ad.body}</p>
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="clickSponsoredAd('${ad.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm hover:opacity-95 transition" style="background-color: var(--accent);">
+              ${ad.cta} <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+            <span class="text-[11px]" style="color: var(--text-muted);">
+              ${ad.impressions.toLocaleString()} views · ${ad.clicks} clicks
+            </span>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleResonate(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.resonated = !p.resonated;
+      p.resonateCount += p.resonated ? 1 : -1;
+      savePosts();
+      renderCurrentTab();
+    }
+
+    function toggleSave(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.saved = !p.saved;
+      savePosts();
+      renderCurrentTab();
+      showToast(p.saved ? 'Marked as Insightful' : 'Removed from saved');
+    }
+
+    function triggerEcho(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.echoCount += 1;
+      savePosts();
+      renderCurrentTab();
+      showToast('Echoed to your Circle!');
+    }
+
+    function toggleComments(id) {
+      const el = document.getElementById('comments_' + id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function submitComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('commentInput_' + id);
+      const text = input.value.trim();
+      if (!text) return;
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.comments.push({
+        author: state.user ? state.user.name : 'Guest Reader',
+        text,
+        time: 'Just now'
+      });
+      savePosts();
+      renderCurrentTab();
+    }
+
+    function clickSponsoredAd(adId) {
+      const ad = state.ads.find(a => a.id === adId);
+      if (!ad) return;
+      ad.clicks += 1;
+      ad.impressions += 1;
+      saveAds();
+      showToast(`Opened ${ad.brand} — click tracked in AI Boost Studio`);
+      renderCurrentTab();
+    }
+
+    /*************************************************************
+     * 10. CIRCLE & STUDIOS (1,000 ACCOUNTS DIRECTORY)
+     *************************************************************/
+    function renderCircleView(container, defaultFilter) {
+      if (state.currentTab === 'studios') state.circleFilter = 'Business Studio';
+      else if (defaultFilter && state.circleFilter === 'Business Studio' && state.currentTab === 'circle') state.circleFilter = 'All';
+
+      const q = state.searchQuery;
+      const filtered = state.accounts.filter(acc => {
+        const matchType = state.circleFilter === 'All' || acc.type === state.circleFilter;
+        const matchQ = !q || acc.name.toLowerCase().includes(q) || acc.handle.toLowerCase().includes(q) || acc.category.toLowerCase().includes(q);
+        return matchType && matchQ;
+      });
+
+      const perPage = 24;
+      const visible = filtered.slice(0, state.circlePage * perPage);
+
+      const filters = ['All', 'Writer', 'Business Studio', 'Blogger', 'Vlogger'];
+      const filterButtons = filters.map(f => `
+        <button onclick="setCircleFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.circleFilter === f ? 'text-white' : 'hume-elevated'}" style="${state.circleFilter === f ? 'background-color: var(--accent);' : ''}">
+          ${f === 'All' ? `All (${state.accounts.length})` : f + 's'}
+        </button>
+      `).join('');
+
+      const cards = visible.map(acc => {
+        const isFollowing = state.following.has(acc.id);
+        return `
+          <div class="hume-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-sm shrink-0" style="background-color: ${acc.color};">
+                ${acc.initials}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1">
+                  <h4 class="font-semibold text-sm truncate">${acc.name}</h4>
+                  ${acc.verified ? `<i class="fa-solid fa-circle-check text-[10px]" style="color: var(--accent);"></i>` : ''}
+                </div>
+                <p class="text-[11px] truncate" style="color: var(--text-muted);">${acc.handle} · ${acc.type}</p>
+                <p class="text-xs mt-1.5 line-clamp-2" style="color: var(--text-secondary);">${acc.bio}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t" style="border-color: var(--border-color);">
+              <span class="text-[11px]" style="color: var(--text-muted);">${acc.followers.toLocaleString()} followers</span>
+              <button onclick="toggleFollow('${acc.id}')" class="px-3.5 py-1 rounded-full text-xs font-semibold transition ${isFollowing ? 'hume-elevated' : 'text-white'}" style="${isFollowing ? '' : 'background-color: var(--accent);'}">
+                ${isFollowing ? 'Following' : 'Follow'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="hume-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-serif text-2xl font-semibold">${state.currentTab === 'studios' ? 'Business Studios' : 'The Circle'}</h2>
+              <p class="text-xs" style="color: var(--text-muted);">Showing ${visible.length} of ${filtered.length} verified & independent accounts</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">${filterButtons}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${cards}</div>
+        ${visible.length < filtered.length ? `
+          <div class="text-center pt-2">
+            <button onclick="loadMoreCircle()" class="px-6 py-2.5 rounded-full hume-card text-xs font-semibold hover:opacity-90 transition">
+              Load More Accounts (${filtered.length - visible.length} remaining)
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function setCircleFilter(f) {
+      state.circleFilter = f;
+      state.circlePage = 1;
+      renderCurrentTab();
+    }
+
+    function loadMoreCircle() {
+      state.circlePage += 1;
+      renderCurrentTab();
+    }
+
+    function toggleFollow(accId) {
+      if (state.following.has(accId)) {
+        state.following.delete(accId);
+      } else {
+        state.following.add(accId);
+      }
+      saveFollowing();
+      renderSuggestedVoices();
+      renderCurrentTab();
+    }
+
+    function renderSuggestedVoices() {
+      const container = document.getElementById('suggestedVoices');
+      if (!container) return;
+      const sample = [state.accounts[2], state.accounts[502], state.accounts[754], state.accounts[19]].filter(Boolean);
+      container.innerHTML = sample.map(acc => {
+        const isF = state.following.has(acc.id);
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0" style="background-color: ${acc.color};">${acc.initials}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold truncate">${acc.name}</p>
+                <p class="text-[10px] truncate" style="color: var(--text-muted);">${acc.type}</p>
+              </div>
+            </div>
+            <button onclick="toggleFollow('${acc.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition ${isF ? 'hume-elevated' : 'text-white'}" style="${isF ? '' : 'background-color: var(--accent);'}">
+              ${isF ? '✓' : 'Follow'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************
+     * 11. CHRONICLE (USER PROFILE / TIMELINE)
+     *************************************************************/
+    function renderChronicleView(container) {
+      if (!state.user) {
+        container.innerHTML = `
+          <div class="hume-card rounded-2xl p-10 text-center">
+            <div class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-white font-serif text-3xl font-bold" style="background-color: var(--accent);">H</div>
+            <h2 class="font-serif text-2xl font-semibold mb-2">Claim Your Chronicle</h2>
+            <p class="text-sm max-w-md mx-auto mb-5" style="color: var(--text-secondary);">Create a Writer, Business Studio, Blogger, or Vlogger account to build your personal timeline and publish to The Stream.</p>
+            <button onclick="openAuthModal()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm" style="background-color: var(--accent);">Join Hume Now</button>
+          </div>
+        `;
+        return;
+      }
+
+      const myPosts = state.posts.filter(p => p.authorId === state.user.id);
+      container.innerHTML = `
+        <div class="hume-card rounded-2xl overflow-hidden">
+          <div class="h-32 w-full relative" style="background: linear-gradient(135deg, var(--accent), #111827);"></div>
+          <div class="px-5 pb-5">
+            <div class="flex flex-wrap items-end justify-between gap-3 -mt-10 mb-3 relative z-10">
+              <div class="w-20 h-20 rounded-2xl border-4 flex items-center justify-center text-white text-2xl font-bold shadow-md" style="background-color: var(--accent); border-color: var(--bg-card);">
+                ${state.user.initials}
+              </div>
+              <button onclick="signOut()" class="px-3.5 py-1.5 rounded-xl hume-elevated text-xs font-semibold hover:opacity-80">Sign Out</button>
+            </div>
+            <h2 class="font-serif text-2xl font-semibold">${state.user.name}</h2>
+            <p class="text-xs mb-2" style="color: var(--text-muted);">${state.user.handle} · ${state.user.type} · Joined ${state.user.joined}</p>
+            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">${state.user.bio}</p>
+            <div class="flex items-center gap-5 text-xs pt-3 border-t" style="border-color: var(--border-color);">
+              <span><strong>${myPosts.length}</strong> Published</span>
+              <span><strong>${state.following.size}</strong> Following</span>
+              <span><strong>${state.ads.length}</strong> AI Boosts</span>
+            </div>
+          </div>
+        </div>
+        ${myPosts.length ? renderFeedHTML(myPosts, false) : `<div class="hume-card rounded-2xl p-8 text-center text-sm" style="color: var(--text-muted);">Your Chronicle is quiet. Publish your first thought from The Stream!</div>`}
+      `;
+    }
+
+    /*************************************************************
+     * 12. AI BOOST STUDIO (ADS IN THE WRITING FEED)
+     *************************************************************/
+    function renderBoostStudioView(container) {
+      const adsList = state.ads.map(ad => `
+        <div class="hume-elevated rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${ad.active ? 'bg-emerald-500' : 'bg-gray-400'}"></span>
+              <h4 class="font-semibold text-sm truncate">${ad.headline}</h4>
+            </div>
+            <p class="text-xs mt-0.5" style="color: var(--text-muted);">${ad.brand} · Target: ${ad.audience}</p>
+          </div>
+          <div class="text-right text-xs">
+            <p class="font-bold">${ad.impressions.toLocaleString()} <span class="font-normal" style="color:var(--text-muted)">views</span></p>
+            <p style="color: var(--accent);">${ad.clicks} clicks</p>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="hume-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white" style="background-color: var(--accent);">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+              <h2 class="font-serif text-2xl font-semibold leading-none">AI Boost Studio</h2>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">Generate & launch native sponsored ads directly inside The Stream</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Brand / Book / Studio Name</label>
+                <input id="adBrand" type="text" placeholder="e.g., GreenLeaf Publishing" class="w-full hume-elevated rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Target Audience</label>
+                <select id="adAudience" class="w-full hume-elevated rounded-xl px-3 py-2 text-sm focus:outline-none">
+                  <option>Writers & Bloggers</option>
+                  <option>Business Studios</option>
+                  <option>Vloggers & Filmmakers</option>
+                  <option>All 1,000 Accounts</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">What are you promoting?</label>
+              <textarea id="adPrompt" rows="2" placeholder="Describe your new book, essay newsletter, coffee shop, or vlog series..." class="w-full hume-elevated rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);"></textarea>
+            </div>
+            <button onclick="generateAIAd()" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 hover:opacity-95 transition" style="background-color: var(--accent);">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>Generate AI Ad Copy</span>
+            </button>
+          </div>
+
+          <div id="aiAdPreviewArea" class="${state.generatedAdDraft ? '' : 'hidden'} pt-3 border-t" style="border-color: var(--border-color);">
+            ${state.generatedAdDraft ? renderAdDraftPreview() : ''}
+          </div>
+        </div>
+
+        <div class="hume-card rounded-2xl p-5">
+          <h3 class="font-bold text-sm mb-3">Active Campaigns in The Stream</h3>
+          <div class="space-y-2.5">${adsList || '<p class="text-xs" style="color:var(--text-muted)">No ads launched yet.</p>'}</div>
+        </div>
+      `;
+    }
+
+    function generateAIAd() {
+      const brand = document.getElementById('adBrand')?.value.trim() || 'Independent Studio';
+      const audience = document.getElementById('adAudience')?.value || 'Writers & Bloggers';
+      const prompt = document.getElementById('adPrompt')?.value.trim() || 'a thoughtful new creative project for readers';
+
+      state.generatedAdDraft = {
+        brand,
+        audience,
+        headline: `Discover ${brand}: Crafted for Curious Minds`,
+        body: `Designed specifically for ${audience.toLowerCase()}, ${brand} brings ${prompt}. Join thousands of readers discovering work that lasts beyond the scroll.`,
+        cta: 'Read the Story',
+      };
+
+      const area = document.getElementById('aiAdPreviewArea');
+      if (area) {
+        area.classList.remove('hidden');
+        area.innerHTML = renderAdDraftPreview();
+      }
+      showToast('AI ad copy generated!');
+    }
+
+    function renderAdDraftPreview() {
+      const d = state.generatedAdDraft;
+      if (!d) return '';
+      return `
+        <p class="text-[11px] font-bold uppercase tracking-wider mb-2" style="color: var(--accent);">AI Preview — Ready to Launch</p>
+        <div class="hume-elevated rounded-2xl p-4 mb-3 border-2" style="border-color: var(--accent-soft);">
+          <p class="text-[10px] font-semibold uppercase" style="color: var(--accent);">${d.brand} · Sponsored · AI Boosted</p>
+          <h4 class="font-serif text-xl font-semibold mt-1">${d.headline}</h4>
+          <p class="text-sm mt-1 mb-3" style="color: var(--text-secondary);">${d.body}</p>
+          <span class="inline-block px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--accent);">${d.cta}</span>
+        </div>
+        <button onclick="launchAIAd()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white" style="background-color: var(--accent);">
+          Launch in The Stream
+        </button>
+      `;
+    }
+
+    function launchAIAd() {
+      if (!state.generatedAdDraft) return;
+      state.ads.unshift({
+        id: 'ad_' + Date.now(),
+        ...state.generatedAdDraft,
+        impressions: 1200 + Math.floor(Math.random() * 2500),
+        clicks: 42 + Math.floor(Math.random() * 90),
+        active: true
+      });
+      state.generatedAdDraft = null;
+      saveAds();
+      showToast('Sponsored ad launched natively in The Stream!');
+      switchTab('stream');
+    }
+
+    /*************************************************************
+     * 13. SANCTUARY (SETTINGS & APPEARANCE)
+     *************************************************************/
+    function renderSanctuaryView(container) {
+      container.innerHTML = `
+        <div class="hume-card rounded-2xl p-5 space-y-5">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold">Sanctuary</h2>
+            <p class="text-xs" style="color: var(--text-muted);">Customize your reading atmosphere & local data</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-semibold">Mode</h4>
+            <div class="flex gap-3">
+              <button onclick="if(document.documentElement.classList.contains('dark')) toggleDarkMode()" class="flex-1 py-2.5 rounded-xl hume-elevated text-xs font-semibold flex items-center justify-center gap-2"><i class="fa-solid fa-sun"></i> Day Mode</button>
+              <button onclick="if(!document.documentElement.classList.contains('dark')) toggleDarkMode()" class="flex-1 py-2.5 rounded-xl hume-elevated text-xs font-semibold flex items-center justify-center gap-2"><i class="fa-solid fa-moon"></i> Night Mode</button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-semibold">4-Color Accent Theme</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button onclick="setAccent('emerald')" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Emerald Green</button>
+              <button onclick="setAccent('blue')" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Royal Blue</button>
+              <button onclick="setAccent('amber')" class="py-2.5 rounded-xl bg-amber-600 text-white text-xs font-semibold">Solar Amber</button>
+              <button onclick="setAccent('crimson')" class="py-2.5 rounded-xl bg-rose-700 text-white text-xs font-semibold">Crimson Plum</button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-color);">
+            <div>
+              <h4 class="text-sm font-semibold">Reset Local Workspace</h4>
+              <p class="text-xs" style="color: var(--text-muted);">Clears custom posts and regenerates the fresh 1,000 accounts ecosystem.</p>
+            </div>
+            <button onclick="localStorage.clear(); location.reload();" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">Reset Hume</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************
+     * 14. TOAST HELPER
+     *************************************************************/
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg flex items-center gap-2';
+      toast.style.backgroundColor = 'var(--accent)';
+      toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    // Boot Hume on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
